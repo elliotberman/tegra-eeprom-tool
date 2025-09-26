@@ -113,7 +113,7 @@ eeprom_data_valid (eeprom_context_t ctx)
 	struct module_eeprom_v1_raw *data = &ctx->eeprom_data;
 	if (data->crc8 != calc_crc8((uint8_t *) data, 255))
 		return 0;
-	if (ctx->soctype == TEGRA_SOCTYPE_234) {
+	if (ctx->soctype == TEGRA_SOCTYPE_234 || ctx->soctype == TEGRA_SOCTYPE_264) {
 		if (data->major_version != LAYOUT_VERSION_T234)
 			return 0;
 	} else if (data->major_version != LAYOUT_VERSION_NON_T234)
@@ -400,6 +400,7 @@ eeprom_write (eeprom_context_t ctx, module_eeprom_t *data)
 	}
 
 	if ((ctx->soctype == TEGRA_SOCTYPE_234 && data->major_version != LAYOUT_VERSION_T234) ||
+	    (ctx->soctype == TEGRA_SOCTYPE_264 && data->major_version != LAYOUT_VERSION_T234) ||
 	    (ctx->soctype != TEGRA_SOCTYPE_234 && data->major_version != LAYOUT_VERSION_NON_T234)) {
 		errno = EINVAL;
 		return -1;
@@ -407,7 +408,7 @@ eeprom_write (eeprom_context_t ctx, module_eeprom_t *data)
 
 	if (!eeprom_data_valid(ctx)) {
 		memset(rawdata, 0, sizeof(*rawdata));
-		if (ctx->soctype == TEGRA_SOCTYPE_234)
+		if (ctx->soctype == TEGRA_SOCTYPE_234 || ctx->soctype == TEGRA_SOCTYPE_264)
 			rawdata->major_version = LAYOUT_VERSION_T234;
 		else
 			rawdata->major_version = LAYOUT_VERSION_NON_T234;
